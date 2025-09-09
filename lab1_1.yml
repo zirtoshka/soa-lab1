@@ -1,0 +1,1297 @@
+openapi: 3.0.4
+info:
+  title: Swagger City - OpenAPI 3.0
+  description: |-
+    OpenAPI для набора веб-сервисов, реализующего управление коллекцией объектов City
+    
+    Веб-сервис должен удовлетворять следующим требованиям:
+    - API, реализуемый сервисом, должен соответствовать рекомендациям подхода RESTful.
+    - Необходимо реализовать следующий базовый набор операций с объектами коллекции: добавление нового элемента, получение элемента по ИД, обновление элемента, удаление элемента, получение массива элементов.
+    - Операция, выполняемая над объектом коллекции, должна определяться методом HTTP-запроса.
+    - Операция получения массива элементов должна поддерживать возможность сортировки и фильтрации по любой комбинации полей класса, а также возможность постраничного вывода результатов выборки с указанием размера и порядкового номера выводимой страницы.
+    - Все параметры, необходимые для выполнения операции, должны передаваться в URL запроса.
+    - Информация об объектах коллекции должна передаваться в формате json.
+    - В случае передачи сервису данных, нарушающих заданные на уровне класса ограничения целостности, сервис должен возвращать код ответа http, соответствующий произошедшей ошибке.
+    
+    Помимо базового набора, веб-сервис должен поддерживать следующие операции над объектами коллекции:
+    - Удалить один (любой) объект, значение поля metersAboveSeaLevel которого эквивалентно заданному.
+    - Рассчитать сумму значений поля telephoneCode для всех объектов.
+    - Вернуть количество объектов, значение поля metersAboveSeaLevel которых равно заданному.
+    - Эти операции должны размещаться на отдельных URL.
+  
+  contact:
+    email: zv@itmo-skam.ru
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+    description: RESTful сервис, реализующий базовый набор операций с объектами коллекции City
+tags:
+  - name: city
+    description: базовые операции с City
+  - name: coordinates
+    description: базовые операции с Coordinates
+  - name: human
+    description: базовые операции с Human
+paths:
+  /city:
+    post:
+      tags:
+        - city
+      summary: создание нового объекта city
+      requestBody:
+        $ref: '#/components/requestBodies/City'
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/City'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /city/{id}:
+    put:
+      tags:
+        - city
+      summary: обновление существуюего объекта city
+      requestBody:
+        $ref: '#/components/requestBodies/City'
+      parameters:
+        - in: path
+          name: id
+          description: ИД объекта city
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1012
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/City'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+    get:
+      tags:
+        - city
+      summary: получить объект city по ИД
+      parameters:
+        - in: path
+          name: id
+          description: ИД объекта city
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1012
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/City'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+    delete:
+      tags:
+        - city
+      summary: удаление объекта city по ИД
+      description: удаление объекта city по ИД
+      parameters:
+        - name: id
+          in: path
+          description: ИД объекта city
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1012
+      responses:
+        '200':
+          description: успешная операция
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  
+  /city/deleteByMetersAboveSeaLevel:        
+    delete:
+      tags:
+        - city
+      summary: удаление один (любой) объекта city, значение поля metersAboveSeaLevel которого эквивалентно заданному
+      description: удаление объекта city по полю metersAboveSeaLevel
+      parameters:
+        - name: metersAboveSeaLevel
+          in: query
+          description: metersAboveSeaLevel объекта city
+          required: true
+          schema:
+            type: integer
+            format: long
+            example: 30
+      responses:
+        '200':
+          description: успешная операция
+          content: 
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: объект city со значнеием metersAboveSeaLevel 30 был успешно удален
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /city/getSumOfTelephoneCode:
+    get:
+      tags:
+        - city
+      summary: рассчитать сумму значений поля telephoneCode для всех объектов City
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sum:
+                    type: integer
+                    example: 2392 
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /city/getCountByMetersAboveSeaLevel:        
+    get:
+      tags:
+        - city
+      summary: количество объектов, значение поля metersAboveSeaLevel которых равно заданному
+      description: количество объектов, значение поля metersAboveSeaLevel которых равно заданному
+      parameters:
+        - name: metersAboveSeaLevel
+          in: query
+          description: metersAboveSeaLevel объекта city
+          required: true
+          schema:
+            type: integer
+            format: long
+            example: 30
+      responses:
+        '200':
+          description: успешная операция
+          content: 
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 4
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /city/getList:
+    get:
+      tags:
+        - city
+      summary: получения массива объектов city с возможностью сортировки, фильтрации и пагинации
+      parameters:
+        - name: sort
+          in: query
+          description: последовательность полей, по которым будет сортировка 
+          required: false
+          schema:
+            type: array
+            items: 
+              type: object
+              properties:
+                id: 
+                  $ref: '#/components/schemas/Sorting'
+                name:
+                  $ref: '#/components/schemas/Sorting'
+                coordinates:
+                  $ref: '#/components/schemas/Sorting'
+                creationDate:
+                  $ref: '#/components/schemas/Sorting'
+                area:
+                  $ref: '#/components/schemas/Sorting'
+                population:
+                  $ref: '#/components/schemas/Sorting'
+                metersAboveSeaLevel:
+                  $ref: '#/components/schemas/Sorting'
+                telephoneCode:
+                  $ref: '#/components/schemas/Sorting'
+                government:
+                  $ref: '#/components/schemas/Sorting'
+                standardOfLiving:
+                  $ref: '#/components/schemas/Sorting'
+                governor:
+                  $ref: '#/components/schemas/Sorting'
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: object
+            properties:
+              id:
+                type: array
+                example: [1012, 2, 3]
+                nullable: false
+                items:
+                  type: integer
+              name:
+                type: array
+                example: [Zheleznogorsk, Alexovo]
+                nullable: false
+                items:
+                  type: string
+              coordinatesId:
+                type: array
+                nullable: false
+                items:
+                  type: string
+                  format: uuid
+                  example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+              creationDate:
+                type: array
+                example: ["2025-09-06T13:01"]
+                nullable: false
+                items:
+                  type: string
+                  format: timestamp
+              area:
+                type: array
+                example: [51]
+                nullable: false
+                items:
+                  type: number
+                  format: float
+              population:
+                type: array
+                example: [100000]
+                nullable: false
+                items:
+                  type: integer
+                  format: int64
+              metersAboveSeaLevel:
+                type: array
+                example: [234]
+                nullable: false
+                items:
+                  type: integer
+                  format: long
+              telephoneCode:
+                type: array
+                example: [100000]
+                nullable: false
+                items:
+                  type: integer
+                  format: long
+              government:
+                type: array
+                nullable: false
+                items:
+                  $ref: '#/components/schemas/Government'
+              standardOfLiving:
+                type: array
+                nullable: false
+                items:
+                  $ref: '#/components/schemas/StandardOfLiving'
+              governorId:
+                type: array
+                nullable: false
+                items:
+                  type: string
+                  format: uuid
+                  example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+        - name: pageSize
+          in: query
+          description: размер страницы поиска. (min = 5, max = 100)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 5
+            maximum: 100
+            example: 10
+        - name: pageNumber
+          in: query
+          description: номер страницы. (min = 0, max = +inf)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            example: 0
+
+      responses:
+        '200':
+          $ref: '#/components/responses/CityPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /coordinates:
+    post:
+      tags:
+        - coordinates
+      summary: создание нового объекта coordinates
+      requestBody:
+        $ref: '#/components/requestBodies/Coordinates'
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinates'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /coordinates/{id}:
+    put:
+      tags:
+        - coordinates
+      summary: обновление существуюего объекта coordinates
+      requestBody:
+        $ref: '#/components/requestBodies/Coordinates'
+      parameters:
+        - in: path
+          name: id
+          description: ИД объекта coordinates
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinates'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+    get:
+      tags:
+        - coordinates
+      summary: получить объект coordinates по ИД
+      parameters:
+        - in: path
+          name: id
+          description: ИД объекта coordinates
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Coordinates'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+    delete:
+      tags:
+        - coordinates
+      summary: удаление объекта coordinates по ИД
+      description: удаление объекта coordinates по ИД
+      parameters:
+        - name: id
+          in: path
+          description: ИД объекта coordinates
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+      responses:
+        '200':
+          description: успешная операция
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /coordinates/getList:
+    get:
+      tags:
+        - coordinates
+      summary: получения массива объектов coordinates с возможностью сортировки, фильтрации и пагинации
+      parameters:
+        - name: sort
+          in: query
+          description: последовательность полей, по которым будет сортировка 
+          required: false
+          schema:
+            type: array
+            items: 
+              type: object
+              properties:
+                id: 
+                  $ref: '#/components/schemas/Sorting'
+                x:
+                  $ref: '#/components/schemas/Sorting'
+                y:
+                  $ref: '#/components/schemas/Sorting'
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: object
+            properties:
+              id:
+                type: array
+                nullable: false
+                items:
+                  type: string
+                  format: uuid
+                  example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+              x:
+                type: array
+                example: [40]
+                nullable: false
+                items:
+                  type: integer
+                  format: int64
+              y:
+                type: array
+                example: [-20]
+                nullable: false
+                items:
+                  type: integer
+                  format: int64      
+        - name: pageSize
+          in: query
+          description: размер страницы поиска. (min = 5, max = 100)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 5
+            maximum: 100
+            example: 10
+        - name: pageNumber
+          in: query
+          description: номер страницы. (min = 0, max = +inf)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            example: 0
+
+      responses:
+        '200':
+          $ref: '#/components/responses/CoordinatesPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /human:
+    post:
+      tags:
+        - human
+      summary: создание нового объекта human
+      requestBody:
+        $ref: '#/components/requestBodies/Human'
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Human'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /human/{id}:
+    put:
+      tags:
+        - human
+      summary: обновление существуюего объекта human
+      requestBody:
+        $ref: '#/components/requestBodies/Human'
+      parameters:
+        - in: path
+          name: id
+          description: ИД объекта human
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Human'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+    get:
+      tags:
+        - human
+      summary: получить объект human по ИД
+      parameters:
+        - in: path
+          name: id
+          description: ИД объекта human
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                  $ref: '#/components/schemas/Human'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+    delete:
+      tags:
+        - human
+      summary: удаление объекта human по ИД
+      description: удаление объекта human по ИД
+      parameters:
+        - name: id
+          in: path
+          description: ИД объекта human
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+      responses:
+        '200':
+          description: успешная операция
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /human/getList:
+    get:
+      tags:
+        - human
+      summary: получения массива объектов human с возможностью сортировки, фильтрации и пагинации
+      parameters:
+        - name: sort
+          in: query
+          description: последовательность полей, по которым будет сортировка 
+          required: false
+          schema:
+            type: array
+            items: 
+              type: object
+              properties:
+                id: 
+                  $ref: '#/components/schemas/Sorting'
+                birthday:
+                  $ref: '#/components/schemas/Sorting'
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: object
+            properties:
+              id:
+                type: array
+                nullable: false
+                items:
+                  type: string
+                  format: uuid
+                  example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+              birthday:
+                type: array
+                example: ["2025-09-06T13:01:02"]
+                nullable: false
+                items:
+                  type: string
+                  format: timestamp              
+        - name: pageSize
+          in: query
+          description: размер страницы поиска. (min = 5, max = 100)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 5
+            maximum: 100
+            example: 10
+        - name: pageNumber
+          in: query
+          description: номер страницы. (min = 0, max = +inf)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            example: 0
+
+      responses:
+        '200':
+          $ref: '#/components/responses/HumanPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+components:
+  schemas:
+    City:
+      required:
+        - id
+        - name
+        - coordinates
+        - creationDate
+        - population
+      type: object
+      properties:
+        id:
+          description: ИД City. Уникальное, создается автоматически
+          type: integer
+          format: int64
+          example: 1012
+          minimum: 0
+          readOnly: true
+        name:
+          description: название City
+          type: string
+          example: St. Zheleznogorsk
+          nullable: false
+          minLength: 1
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        creationDate:
+          description: время и дата создания. Создается автоматически
+          type: string
+          format: timestamp
+          example: "2025-09-06T13:01:02"
+          readOnly: true
+        area:
+          description: зона City
+          type: number
+          format: float
+          example: 51
+          minimum: 0
+        population:
+          description: численность населения City
+          type: integer
+          format: int64
+          example: 100000
+          nullable: false
+          minimum: 0
+        metersAboveSeaLevel:
+          description: количество метров над уровнем моря City
+          type: integer
+          format: long
+          example: 234
+        telephoneCode:
+          description: телефонный код City
+          type: integer
+          format: long
+          minimum: 0
+          maximum: 100000
+        government:
+          $ref: '#/components/schemas/Government'
+        standardOfLiving:
+          $ref: '#/components/schemas/StandardOfLiving'
+        governor:
+          $ref: '#/components/schemas/Human'
+          
+
+    Coordinates:
+      description: класс Coordinates
+      nullable: false
+      required:
+        - x
+        - y
+      type: object
+      properties:
+        id:
+          description: ИД координаты. Уникальное, создается автоматически
+          type: string
+          format: uuid
+          example: "bbbbbbbb-1a32-4a50-95e8-c422224695d7"
+          readOnly: false
+        x:
+          description: координата x
+          type: integer
+          format: int64
+          example: 40
+          nullable: false
+        y:
+          description: координата y
+          type: integer
+          format: int64
+          example: -20
+          maximum: 57
+          nullable: false
+          
+    Human:
+      description: класс Human
+      required:
+        - id
+      type: object
+      nullable: true
+      properties:
+        id:
+          description: ИД человека. Уникальное, создается автоматически
+          type: string
+          format: uuid
+          example: "aaaaaaaa-1a32-4a50-95e8-c422224695d7"
+          readOnly: true
+        birthday:
+          description: день рождения
+          type: string
+          format: timestamp
+          example: "2025-09-06T13:01:02"
+
+    Government:
+      description: вид правления
+      type: string
+      nullable: true
+      enum:
+        - DIARCHY
+        - MERITOCRACY
+        - TECHNOCRACY
+    
+    StandardOfLiving:
+      description: уровень жизни
+      type: string
+      nullable: true
+      enum:
+        - ULTRA_HIGH
+        - HIGH
+        - LOW
+        - NIGHTMARE
+        
+    Sorting:
+      description: сортировка
+      type: string
+      nullable: false
+      enum:
+        - ASC
+        - DESC
+    
+    
+  responses:
+    CityPage:
+      description: страница с результатами поиска City
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              cities:
+                type: array
+                format: list
+                items:
+                  $ref: '#/components/schemas/City'
+              pageSize:
+                description: размер страницы поиска. (min = 5, max = 100)
+                type: integer
+                format: int64
+                example: 10
+                minimum: 5
+                maximum: 100
+              pageNumber:
+                description: номер страницы. (min = 0, max = +inf)
+                type: integer
+                format: int64
+                example: 0
+                minimum: 0
+              sort:
+                type: object
+                properties: 
+                  id: 
+                    $ref: '#/components/schemas/Sorting'
+                  name:
+                    $ref: '#/components/schemas/Sorting'
+                  coordinates:
+                    $ref: '#/components/schemas/Sorting'
+                  creationDate:
+                    $ref: '#/components/schemas/Sorting'
+                  area:
+                    $ref: '#/components/schemas/Sorting'
+                  population:
+                    $ref: '#/components/schemas/Sorting'
+                  metersAboveSeaLevel:
+                    $ref: '#/components/schemas/Sorting'
+                  telephoneCode:
+                    $ref: '#/components/schemas/Sorting'
+                  government:
+                    $ref: '#/components/schemas/Sorting'
+                  standardOfLiving:
+                    $ref: '#/components/schemas/Sorting'
+                  governor:
+                    $ref: '#/components/schemas/Sorting'
+              filter:
+                type: object
+                properties: 
+                  id:
+                    type: array
+                    example: [1012, 2, 3]
+                    nullable: false
+                    items:
+                      type: integer
+                  name:
+                    type: array
+                    example: [Zheleznogorsk, Alexovo]
+                    nullable: false
+                    items:
+                      type: string
+                  coordinatesId:
+                    type: array
+                    nullable: false
+                    items:
+                      type: string
+                      format: uuid
+                      example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+                  creationDate:
+                    type: array
+                    example: ["2025-09-06T13:01"]
+                    nullable: false
+                    items:
+                      type: string
+                      format: timestamp
+                  area:
+                    type: array
+                    example: [51]
+                    nullable: false
+                    items:
+                      type: number
+                      format: float
+                  population:
+                    type: array
+                    example: [100000]
+                    nullable: false
+                    items:
+                      type: integer
+                      format: int64
+                  metersAboveSeaLevel:
+                    type: array
+                    example: [234]
+                    nullable: false
+                    items:
+                      type: integer
+                      format: long
+                  telephoneCode:
+                    type: array
+                    example: [100000]
+                    nullable: false
+                    items:
+                      type: integer
+                      format: long
+                  government:
+                    type: array
+                    nullable: false
+                    items:
+                      $ref: '#/components/schemas/Government'
+                  standardOfLiving:
+                    type: array
+                    nullable: false
+                    items:
+                      $ref: '#/components/schemas/StandardOfLiving'
+                  governorId:
+                    type: array
+                    nullable: false
+                    items:
+                      type: string
+                      format: uuid
+                      example: aaaaaaaa-1a32-4a50-95e8-c422224695d7 
+              pageAmount:
+                description: общее кол-во страниц. (min = 0, max = +inf)
+                type: integer
+                format: int64
+                example: 5
+                minimum: 0
+            
+    
+    CoordinatesPage:
+      description: страница с результатами поиска Coordinates
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              coordinates:
+                type: array
+                format: list
+                items:
+                  $ref: '#/components/schemas/Coordinates'
+              pageSize:
+                description: размер страницы поиска. (min = 5, max = 100)
+                type: integer
+                format: int64
+                example: 10
+                minimum: 5
+                maximum: 100
+              pageNumber:
+                description: номер страницы. (min = 0, max = +inf)
+                type: integer
+                format: int64
+                example: 0
+                minimum: 0
+              sort:
+                type: object
+                properties: 
+                  id: 
+                    $ref: '#/components/schemas/Sorting'
+                  x:
+                    $ref: '#/components/schemas/Sorting'
+                  y:
+                    $ref: '#/components/schemas/Sorting'
+              filter:
+                type: object
+                properties: 
+                  id:
+                    type: array
+                    nullable: false
+                    items:
+                      type: string
+                      format: uuid
+                      example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+                  x:
+                    type: array
+                    example: [40]
+                    nullable: false
+                    items:
+                      type: integer
+                      format: int64
+                  y:
+                    type: array
+                    example: [-20]
+                    nullable: false
+                    items:
+                      type: integer
+                      format: int64  
+              pageAmount:
+                description: общее кол-во страниц. (min = 0, max = +inf)
+                type: integer
+                format: int64
+                example: 5
+                minimum: 0
+              
+    
+    HumanPage:
+      description: страница с результатами поиска Human
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              humans:
+                type: array
+                format: list
+                items:
+                  $ref: '#/components/schemas/Human'
+              pageSize:
+                description: размер страницы поиска. (min = 5, max = 100)
+                type: integer
+                format: int64
+                example: 10
+                minimum: 5
+                maximum: 100
+              pageNumber:
+                description: номер страницы. (min = 0, max = +inf)
+                type: integer
+                format: int64
+                example: 0
+                minimum: 0
+              sort:
+                type: object
+                properties: 
+                  id: 
+                    $ref: '#/components/schemas/Sorting'
+                  birthday:
+                    $ref: '#/components/schemas/Sorting'
+              filter:
+                type: object
+                properties: 
+                  id:
+                    type: array
+                    nullable: false
+                    items:
+                      type: string
+                      format: uuid
+                      example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+                  birthday:
+                    type: array
+                    example: ["2025-09-06T13:01:02"]
+                    nullable: false
+                    items:
+                      type: string
+                      format: timestamp 
+              pageAmount:
+                description: общее кол-во страниц. (min = 0, max = +inf)
+                type: integer
+                format: int64
+                example: 5
+                minimum: 0
+  
+  
+    BadRequest:
+      description: указаны некорректные параметры запроса 
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: параметр zirtoshka неизвестен 
+    NotFound:
+      description: объект с указанным ИД не был найден
+      content: 
+        application/json:  
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: объект с ИД 1 не был найден 
+    UnprocessableEntity:
+      description: ошибка валидация данных
+      content: 
+        application/json:  
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: поле не соответствует бизнес правилам
+    UnexpectedError:
+      description: непредвиденная ошибка
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: непредвиденная ошибка
+    InternalServerError:
+      description: внутренняя ошибка сервера
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: внутренняя ошибка сервера
+
+
+  requestBodies:
+    City:
+      description: запрос для City
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+              - name
+              - coordinatesId
+              - population
+            properties:
+              name:
+                description: название City
+                type: string
+                example: St. Zheleznogorsk
+                nullable: false
+                minLength: 1
+              coordinatesId:
+                description: ИД координаты
+                type: string
+                format: uuid
+                example: bbbbbbbb-1a32-4a50-95e8-c422224695d7
+                nullable: false
+              area:
+                description: зона City
+                type: number
+                format: float
+                example: 51
+                minimum: 0
+              population:
+                description: численность населения City
+                type: integer
+                format: int64
+                example: 100000
+                nullable: false
+                minimum: 0
+              metersAboveSeaLevel:
+                description: количество метров над уровнем моря City
+                type: integer
+                format: long
+                example: 234
+              telephoneCode:
+                description: телефонный код City
+                type: integer
+                format: long
+                minimum: 0
+                maximum: 100000
+              government:
+                $ref: '#/components/schemas/Government'
+              standardOfLiving:
+                $ref: '#/components/schemas/StandardOfLiving'
+              governorId:
+                description: ИД правителя
+                type: string
+                format: uuid
+                example: aaaaaaaa-1a32-4a50-95e8-c422224695d7
+                nullable: true
+    Coordinates:
+      description: запрос для Coordinates
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+              - x
+              - y
+            properties:
+              x:
+                description: координата x
+                type: integer
+                format: int64
+                example: 40
+                nullable: false
+              y:
+                description: координата y
+                type: integer
+                format: int64
+                example: -20
+                maximum: 57
+                nullable: false
+    Human:
+      description: запрос для Human
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+              - birthday
+            properties:
+              birthday:
+                description: день рождения
+                type: string
+                format: timestamp
+                example: "2025-09-06T13:01:02"
+
+
+
+
+
+
+
+

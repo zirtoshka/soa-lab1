@@ -1,0 +1,136 @@
+openapi: 3.0.4
+info:
+  title: Swagger City - OpenAPI 3.0
+  description: |-
+    Второй веб-сервис должен располагаться на URL /route, и реализовывать ряд дополнительных операций, связанных с вызовом API первого сервиса:
+      - calculate/to-largest : рассчитать длину маршрута до города с наибольшей площадью
+      - /calculate/between-oldest-and-newest : рассчитать длину маршрута между городом, основанным раньше остальных, и городом, основанного позже остальных
+
+  contact:
+    email: zv@itmo-skam.ru
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081/route
+    description: RESTful сервис, реализующий дополнительеый набор операций, связанных с вызовом API первого сервиса
+tags:
+  - name: route
+    description: расчет длины маршрутов
+
+paths:
+  /calculate/to-largest:
+    get:
+      tags:
+        - route
+      summary: рассчитать длину маршрута до города с наибольшей площадью от координат x,y
+      parameters:
+        - in: query
+          name: x
+          description: x координата точки
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 3
+        - in: query
+          name: y
+          description: y координата точки
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 4
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  distance:
+                    type: number
+                    example: 1000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+  /calculate/betweenOldestAndNewest:
+    get:
+      tags:
+        - route
+      summary: рассчитать длину маршрута между городом, основанным раньше остальных, и городом, основанного позже остальных
+      responses:
+        '200':
+          description: успешная операция
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  distance:
+                    type: number
+                    example: 1000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+
+components:
+  responses:
+    BadRequest:
+        description: указаны некорректные параметры запроса 
+        content: 
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: параметр zirtoshka неизвестен 
+    NotFound:
+      description: объект с указанным ИД не был найден
+      content: 
+        application/json:  
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: объект с ИД 1 не был найден 
+    UnprocessableEntity:
+      description: ошибка валидация данных
+      content: 
+        application/json:  
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: поле не соответствует бизнес правилам
+    UnexpectedError:
+      description: непредвиденная ошибка
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: непредвиденная ошибка
+    InternalServerError:
+      description: внутренняя ошибка сервера
+      content: 
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: внутренняя ошибка сервера
+
+
